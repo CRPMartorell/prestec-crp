@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useCrp } from '../../context/CrpContext';
 import { Reserva, Material, EstatReserva } from '../../types/crp';
-import { AMBIITS } from '../../data/ambits';
+import { ambitsDeMaterials, normalitzarAmbit } from '../../data/ambits';
 import {
   Inbox,
   CheckCircle2,
@@ -111,7 +111,10 @@ export const AdminDashboard: React.FC = () => {
     e.preventDefault();
     if (!editingMaterial) return;
 
-    const material = editingMaterial;
+    const material: Material = {
+      ...editingMaterial,
+      ambit: normalitzarAmbit(editingMaterial.ambit, ambitsDeMaterials(materials)),
+    };
 
     // En crear, no deixem trepitjar un material existent amb el mateix codi.
     if (isNewMaterial && materials.some(m => m.id === material.id)) {
@@ -124,7 +127,11 @@ export const AdminDashboard: React.FC = () => {
     if (!material.id.trim()) errors.id = 'El codi és obligatori.';
     if (!material.tipus) errors.tipus = 'Cal triar un tipus.';
     if (!material.nom.trim()) errors.nom = 'El nom és obligatori.';
-    if (!material.ambit.trim()) errors.ambit = "Cal triar un àmbit temàtic.";
+    if (!material.ambit) {
+      errors.ambit = "Cal triar o escriure un àmbit temàtic.";
+    } else if (material.ambit.length > 80) {
+      errors.ambit = "L'àmbit no pot tenir més de 80 caràcters.";
+    }
     if (!material.urlImatge.trim()) {
       errors.urlImatge = 'Cal una imatge: puja un fitxer o enganxa un enllaç.';
     }
@@ -164,6 +171,16 @@ export const AdminDashboard: React.FC = () => {
     const seguent = (numeros.length > 0 ? Math.max(...numeros) : 0) + 1;
     return `${prefix}-${String(seguent).padStart(3, '0')}`;
   };
+
+  // Àmbits que ja fan servir els materials, més el de la fitxa oberta (per si
+  // encara no s'ha desat). Així el formulari permet triar-ne un o escriure'n
+  // un de nou, i el filtre del catàleg es manté actualitzat.
+  const ambitsForm = useMemo(() => {
+    const llista = ambitsDeMaterials(materials);
+    const actual = editingMaterial?.ambit.trim();
+    if (actual && !llista.includes(actual)) llista.push(actual);
+    return llista;
+  }, [materials, editingMaterial?.ambit]);
 
   const handleRunDailyTrigger = async () => {
     const res = await executarRecordatoris();
@@ -538,6 +555,7 @@ function enviarRecordatoriDevolucio() {
                 setIsNewMaterial(true);
                 setErrorMaterial(null);
                 setMissatgeMaterial(null);
+                setErrorsMaterial({});
                 setEditingMaterial({
                   id: seguentCodi('Recurs Pedagògic'),
                   nom: '',
@@ -644,6 +662,7 @@ function enviarRecordatoriDevolucio() {
                               setIsNewMaterial(false);
                               setErrorMaterial(null);
                               setMissatgeMaterial(null);
+                              setErrorsMaterial({});
                               setEditingMaterial(mat);
                             }}
                             className="p-1.5 text-slate-500 hover:text-indigo-600 rounded-lg hover:bg-slate-100 transition-colors"
@@ -987,7 +1006,8 @@ function enviarRecordatoriDevolucio() {
             </h3>
             <p className="text-xs text-slate-500 mb-4">
               Camps corresponents a les columnes A-J de la pestanya <code>Materials</code>. Els
-              obligatoris són el codi, el tipus, el nom, l'àmbit i la foto.
+              obligatoris són el codi, el tipus, el nom, l'àmbit i la foto. L'àmbit es pot triar de
+              la llista o escriure'n un de nou.
             </p>
 
             <form onSubmit={handleSaveMaterial} noValidate className="space-y-4">
@@ -1054,17 +1074,41 @@ function enviarRecordatoriDevolucio() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Àmbit Temàtic:</label>
-                  <select
+                  <label htmlFor="ambitMaterial" className="block text-xs font-bold text-slate-700 mb-1">
+                    Àmbit Temàtic:
+                  </label>
+                  <input
+                    id="ambitMaterial"
+                    type="text"
+                    list="ambitsMaterial"
                     value={editingMaterial.ambit}
-                    onChange={(e) => setEditingMaterial({ ...editingMaterial, ambit: e.target.value })}
+                    onChange={(e) => {
+                      setEditingMaterial({ ...editingMaterial, ambit: e.target.value });
+                      setErrorsMaterial(prev => ({ ...prev, ambit: '' }));
+                    }}
                     required
-                    className="w-full px-3 py-1.5 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-hidden"
-                  >
-                    {AMBIITS.map(ambit => (
-                      <option key={ambit} value={ambit}>{ambit}</option>
+                    maxLength={80}
+                    aria-invalid={!!errorsMaterial.ambit}
+                    aria-describedby={errorsMaterial.ambit ? 'error-ambit' : 'ajuda-ambit'}
+                    placeholder="Tria'n un o escriu-ne un de nou"
+                    className={`w-full px-3 py-1.5 text-xs border rounded-xl focus:ring-2 focus:ring-indigo-500 outline-hidden ${
+                      errorsMaterial.ambit ? 'border-rose-400 bg-rose-50/40' : 'border-slate-200'
+                    }`}
+                  />
+                  <datalist id="ambitsMaterial">
+                    {ambitsForm.map(ambit => (
+                      <option key={ambit} value={ambit} />
                     ))}
-                  </select>
+                  </datalist>
+                  {errorsMaterial.ambit ? (
+                    <p id="error-ambit" className="text-[11px] text-rose-600 font-semibold mt-1">
+                      {errorsMaterial.ambit}
+                    </p>
+                  ) : (
+                    <p id="ajuda-ambit" className="text-[11px] text-slate-500 mt-1 leading-snug">
+                      Tria un àmbit existent o escriu-ne un de nou: apareixerà al filtre del catàleg.
+                    </p>
+                  )}
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">Estat General:</label>

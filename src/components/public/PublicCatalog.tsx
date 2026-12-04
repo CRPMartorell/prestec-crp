@@ -1,10 +1,10 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useCrp } from '../../context/CrpContext';
 import { Material } from '../../types/crp';
 import { MaterialCard } from './MaterialCard';
 import { ReservationModal } from './ReservationModal';
 import { Search, Filter, Box, Wrench, Shield, Calendar, Sparkles, CheckCircle2, RefreshCw } from 'lucide-react';
-import { AMBIITS } from '../../data/ambits';
+import { ambitsDeMaterials } from '../../data/ambits';
 
 export const PublicCatalog: React.FC = () => {
   const { materials, torns, getDisponibilitatMaterialTorn, carregant, error, recarregar } = useCrp();
@@ -14,14 +14,23 @@ export const PublicCatalog: React.FC = () => {
   const [nomésDisponibles, setNomésDisponibles] = useState(false);
   const [materialPerReservar, setMaterialPerReservar] = useState<Material | null>(null);
 
-  // Llista tancada d'àmbits: no depèn dels materials carregats.
-  const ambits = AMBIITS;
-
   // Els esborranys no es publiquen: només existeixen al panell intern.
   const materialsPublicats = useMemo(
     () => materials.filter(m => m.estatGeneral !== 'Esborrany'),
     [materials]
   );
+
+  // Els àmbits surten dels materials publicats: si el CRP crea un àmbit nou
+  // des d'una fitxa, apareix aquí sense tocar cap llista fixa.
+  const ambits = useMemo(() => ambitsDeMaterials(materialsPublicats), [materialsPublicats]);
+
+  // Si l'àmbit seleccionat desapareix (perquè s'ha canviat o esborrat), torna
+  // a «Tots» per no deixar el filtre en un estat sense resultats.
+  useEffect(() => {
+    if (filtreAmbit !== 'tots' && !ambits.includes(filtreAmbit)) {
+      setFiltreAmbit('tots');
+    }
+  }, [ambits, filtreAmbit]);
 
   // Filter materials
   const materialsFiltrats = useMemo(() => {

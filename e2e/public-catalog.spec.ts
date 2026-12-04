@@ -52,11 +52,11 @@ test.describe('Catàleg públic', () => {
     await expect(page.getByText('Cap recurs trobat')).toBeVisible();
   });
 
-  test('només ofereix els tres àmbits temàtics', async ({ page }) => {
+  test('ofereix els àmbits dels materials publicats', async ({ page }) => {
     await expect(page.getByText('Nanokit')).toBeVisible({ timeout: 15000 });
 
     const select = page.getByRole('combobox');
-    await expect(select.locator('option')).toHaveCount(4); // «Tots» + 3 àmbits
+    await expect(select.locator('option')).toHaveCount(4); // «Tots» + 3 àmbits d'exemple
     await expect(select.locator('option')).toHaveText([
       'Tots els àmbits temàtics',
       'Tècnic i audiovisual',

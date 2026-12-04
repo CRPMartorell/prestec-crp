@@ -86,4 +86,43 @@ describe('AdminDashboard · inventari', () => {
     expect(screen.getByRole('status')).toHaveTextContent(/creat correctament/);
     expect(crp.materials.some(m => m.nom === 'Sense detalls')).toBe(true);
   });
+
+  it("permet crear un àmbit nou des de la fitxa del material", async () => {
+    const user = userEvent.setup();
+    const { crp } = renderWithCrp(<AdminDashboard />);
+
+    await user.click(await screen.findByRole('button', { name: /Inventari de Materials/ }));
+    await user.click(screen.getByRole('button', { name: /Afegir Nou Material/ }));
+    await user.type(
+      screen.getByPlaceholderText('Ex: Maleta de Robòtica Bee-Bot'),
+      'Material de ciències'
+    );
+
+    const campAmbit = screen.getByLabelText(/Àmbit Temàtic/);
+    await user.clear(campAmbit);
+    await user.type(campAmbit, 'Ciències naturals');
+    await user.click(screen.getByRole('button', { name: /Guardar Material/ }));
+
+    expect(await screen.findByRole('status')).toHaveTextContent(/creat correctament/);
+    expect(crp.materials.find(m => m.nom === 'Material de ciències')?.ambit).toBe(
+      'Ciències naturals'
+    );
+  });
+
+  it("permet canviar l'àmbit d'un material existent", async () => {
+    const user = userEvent.setup();
+    const { crp } = renderWithCrp(<AdminDashboard />);
+
+    await user.click(await screen.findByRole('button', { name: /Inventari de Materials/ }));
+    await screen.findByText('MAT-001');
+    await user.click(screen.getAllByTitle('Editar material')[0]);
+
+    const campAmbit = screen.getByLabelText(/Àmbit Temàtic/);
+    await user.clear(campAmbit);
+    await user.type(campAmbit, 'Arts');
+    await user.click(screen.getByRole('button', { name: /Guardar Material/ }));
+
+    expect(await screen.findByRole('status')).toHaveTextContent(/Canvis desats/);
+    expect(crp.materials.find(m => m.id === 'MAT-001')?.ambit).toBe('Arts');
+  });
 });

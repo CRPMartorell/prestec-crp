@@ -61,7 +61,7 @@ describe('PublicCatalog', () => {
     expect(screen.getByText('Cap recurs trobat')).toBeInTheDocument();
   });
 
-  it('ofereix només els tres àmbits temàtics', async () => {
+  it('ofereix els àmbits que fan servir els materials publicats', async () => {
     renderWithCrp(<PublicCatalog />);
     await screen.findByText('Nanokit');
 
@@ -76,6 +76,30 @@ describe('PublicCatalog', () => {
       'Impuls a la lectura',
       'STEAM',
     ]);
+  });
+
+  it('afegeix al filtre els àmbits nous dels materials', async () => {
+    const user = userEvent.setup();
+    const repository = new LocalRepository({
+      materials: [
+        {
+          ...MATERIALS_DEFAULT[0],
+          id: 'MAT-099',
+          nom: 'Material de ciències',
+          ambit: 'Ciències naturals',
+        },
+      ],
+      reserves: [],
+    });
+
+    renderWithCrp(<PublicCatalog />, { repository, mode: 'public' });
+    await screen.findByText('Material de ciències');
+
+    const select = screen.getByRole('combobox');
+    expect(within(select).getByRole('option', { name: 'Ciències naturals' })).toBeInTheDocument();
+
+    await user.selectOptions(select, 'Ciències naturals');
+    expect(screen.getByText('Material de ciències')).toBeInTheDocument();
   });
 
   it('filtra per àmbit temàtic', async () => {
