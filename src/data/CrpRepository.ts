@@ -39,6 +39,8 @@ export interface CrpRepository {
   pujarImatge(fitxer: File): Promise<string>;
   executarRecordatoris(): Promise<ResultatRecordatoris>;
   exportarCsv(): Promise<string>;
+  /** Alternativa a `exportarCsv` per a entorns sense descàrregues Blob. */
+  exportarCsvUrl?(): Promise<string>;
 
   // Opcionals: només els repositoris amb sessió (HTTP) els implementen.
   login?(correu: string, contrasenya: string): Promise<void>;

@@ -157,6 +157,25 @@ export const CrpProvider: React.FC<CrpProviderProps> = ({
   }, [repo, carregar]);
 
   const exportarCsv = useCallback(async () => {
+    if (repo.exportarCsvUrl) {
+      // HtmlService pot bloquejar les descàrregues Blob: generem el fitxer a
+      // Drive i l'obrim en una pestanya. La finestra s'obre abans de l'await
+      // perquè el navegador no la bloqui com a popup.
+      const finestra = window.open('', '_blank');
+      try {
+        const url = await repo.exportarCsvUrl();
+        if (finestra) {
+          finestra.location.href = url;
+        } else {
+          window.location.href = url;
+        }
+        return;
+      } catch (error) {
+        finestra?.close();
+        throw error;
+      }
+    }
+
     const csv = await repo.exportarCsv();
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);

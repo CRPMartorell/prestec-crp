@@ -6,10 +6,16 @@ import { defineConfig } from 'vite';
 
 const arrelProjecte = fileURLToPath(new URL('.', import.meta.url));
 
-type AppBuild = 'all' | 'public' | 'private';
+type AppBuild = 'all' | 'public' | 'private' | 'apps-public' | 'apps-private';
 
 export default defineConfig(({ mode }) => {
-  const app: AppBuild = mode === 'public' || mode === 'private' ? mode : 'all';
+  const app: AppBuild =
+    mode === 'public' ||
+    mode === 'private' ||
+    mode === 'apps-public' ||
+    mode === 'apps-private'
+      ? mode
+      : 'all';
 
   // Cada build inclou nomes les seves pagines: el bundle public no
   // referencia mai el panell intern ni el seu punt d'entrada.
@@ -18,7 +24,20 @@ export default defineConfig(({ mode }) => {
       ? { main: 'index.html' }
       : app === 'private'
         ? { admin: 'admin.html' }
-        : { main: 'index.html', admin: 'admin.html' };
+        : app === 'apps-public'
+          ? { main: 'apps-script/public/index.html' }
+          : app === 'apps-private'
+            ? { admin: 'apps-script/private/admin.html' }
+            : { main: 'index.html', admin: 'admin.html' };
+
+  const outDir =
+    app === 'all'
+      ? 'dist'
+      : app === 'apps-public'
+        ? 'dist/apps-script/public'
+        : app === 'apps-private'
+          ? 'dist/apps-script/private'
+          : `dist/${app}`;
 
   return {
     // GitHub Pages serveix el projecte en una subcarpeta (/prestec-crp/).
@@ -31,7 +50,7 @@ export default defineConfig(({ mode }) => {
       },
     },
     build: {
-      outDir: app === 'all' ? 'dist' : `dist/${app}`,
+      outDir,
       rollupOptions: { input },
     },
     server: {

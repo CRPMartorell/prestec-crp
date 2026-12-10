@@ -65,6 +65,7 @@ npm test            # proves unitàries (Vitest)
 npm run test:e2e    # proves de navegador (Playwright) contra PHP real
 npm run lint        # TypeScript
 npm run build:public / build:private / deploy:prep
+npm run build:apps-script   # HTML per a Google Apps Script
 ```
 
 ## Com està fet
@@ -75,6 +76,8 @@ npm run build:public / build:private / deploy:prep
   Composer.
 - **Desplegament**: Hetzner Webhosting (Apache + PHP + MySQL). `npm run deploy:prep` genera la
   carpeta `deploy/` per pujar per FTP.
+- **Alternativa Google Workspace**: a [`apps-script/README.md`](apps-script/README.md) hi ha la
+  versió Apps Script + Sheets + Gmail per publicar dins d’un Workspace for Education.
 
 Més detall a [`AGENTS.md`](AGENTS.md) (convencions, proves i flux de Git) i
 [`documentacion.md`](documentacion.md) (arquitectura i decisions).

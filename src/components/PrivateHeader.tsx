@@ -9,7 +9,13 @@ import { BookOpen, ShieldCheck, Settings, ArrowLeft } from 'lucide-react';
 export const PrivateHeader: React.FC = () => {
   const { reserves } = useCrp();
   const pendents = reserves.filter(r => r.estatReserva === 'Pendent de Validació').length;
-  const urlPublica = import.meta.env.VITE_PUBLIC_URL || '/';
+  // En Apps Script la pàgina pública és la mateixa URL sense `?page=admin`.
+  const urlAppsScript =
+    typeof window !== 'undefined' &&
+    /script\.google(usercontent)?\.com/.test(window.location.hostname)
+      ? window.location.href.replace(/[?&]page=admin(?:&|$)/, '').replace(/[?&]$/, '')
+      : null;
+  const urlPublica = import.meta.env.VITE_PUBLIC_URL || urlAppsScript || '/';
 
   return (
     <header className="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
