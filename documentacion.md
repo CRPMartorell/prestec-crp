@@ -19,7 +19,8 @@
 | CRUD de materials | ✅ Fet | alta, edició, baixa, estat esborrany i imatge de portada |
 | Correus | ✅ Simulat | `server/var/correus.log` en desenvolupament; `mail()` pendent de provar a Hetzner |
 | Desplegament | ⏳ Pendent | Hetzner Webhosting S per FTP (vegeu [`desplegament.md`](desplegament.md)) |
-| Proves | ✅ 39 unitàries + 11 E2E | `npm run verify` |
+| Alternativa Workspace | ✅ Implementada (pendent de desplegar) | `apps-script/`; vegeu [`apps-script/README.md`](apps-script/README.md) |
+| Proves | ✅ 48 unitàries + 12 E2E | `npm run verify` |
 
 ---
 
@@ -33,7 +34,7 @@
 | Vite | 8 | `@vitejs/plugin-react`, Tailwind 4 via `@tailwindcss/vite` |
 | PHP | 8.2+ | API amb PDO, sense framework ni Composer |
 | MySQL | 5.7/8 | Producció; SQLite en desenvolupament |
-| Vitest + Playwright | 5 / 1.64 | 39 proves unitàries i 11 E2E |
+| Vitest + Playwright | 5 / 1.64 | 48 proves unitàries i 12 E2E |
 
 El desenvolupament es fa en un compte personal i la producció viurà al compte del centre.
 

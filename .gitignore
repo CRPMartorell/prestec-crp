@@ -30,3 +30,8 @@ uploads/*
 
 # Artefacte de desplegament
 deploy/
+
+# HTML generat per Apps Script (es crea amb npm run build:apps-script)
+apps-script/Index.html
+apps-script/Admin.html
+apps-script/.clasp.json

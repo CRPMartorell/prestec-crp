@@ -28,6 +28,10 @@ L'entorn objectiu és **Hetzner Webhosting S** (Apache + PHP + MySQL), desplegan
 desenvolupament es fa en un compte personal i la producció viurà al compte del centre
 (§19 de [`documentacion.md`](documentacion.md)).
 
+També hi ha una **alternativa implementada per a Google Workspace for Education** a
+[`apps-script/`](apps-script/README.md): Apps Script + Google Sheets + Gmail/Drive, amb el mateix
+React i dos desplegaments (públic i intern).
+
 ---
 
 ## 2. Stack
@@ -56,13 +60,14 @@ npm run crear-usuari -- <correu> <contrasenya> [nom]   # usuari del panell
 npm run build            # build de les dues pàgines (dist/)
 npm run build:public     # només catàleg -> dist/public/
 npm run build:private    # només panell  -> dist/private/
+npm run build:apps-script # HTML autocontingut per a Google Apps Script
 npm run check:bundle     # comprova que dist/public no contingui el panell
 npm run deploy:prep      # munta deploy/ per pujar per FTP a Hetzner
 npm run preview          # previsualitza el build
 npm run lint             # tsc --noEmit
-npm test                 # Vitest (39 proves)
+npm test                 # Vitest (48 proves)
 npm run test:watch       # Vitest en mode watch
-npm run test:e2e     # Playwright (11 proves)
+npm run test:e2e     # Playwright (12 proves)
 npm run verify       # lint + test + build:public + check:bundle
 ```
 
@@ -74,8 +79,9 @@ npm run test:e2e:install
 
 ### Números actuals
 
-- **39 proves unitàries** en 6 fitxers (`src/**/*.test.tsx`), inclòs `AdminDashboard.test.tsx`.
-- **11 proves E2E** en 3 fitxers (`e2e/*.spec.ts`) contra el backend PHP.
+- **48 proves unitàries** en 8 fitxers (`src/**/*.{test,spec}.{ts,tsx}`), inclòs
+  `AdminDashboard.test.tsx` i `appsScriptRepository.test.ts`.
+- **12 proves E2E** en 3 fitxers (`e2e/*.spec.ts`) contra el backend PHP.
 
 ---
 
@@ -294,3 +300,5 @@ Repositori **trunk-based**: es treballa sobre `main` amb commits petits i atòmi
   original amb Google Apps Script + Sheets + MailApp conservat com a alternativa.
 - [`desplegament.md`](desplegament.md) — guia de publicació a Hetzner per FTP (MySQL, `config.php`,
   permisos, `uploads/`, correu).
+- [`apps-script/README.md`](apps-script/README.md) — versió Apps Script + Sheets + Gmail per publicar
+  dins d’un Google Workspace for Education.
